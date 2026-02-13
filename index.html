@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CarryOn Diary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#47b4eb",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111c21",
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif']
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .ruled-bg { 
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px); 
+            background-size: 100% 2rem; 
+            line-height: 2rem; 
+        }
+        .mood-selected { 
+            filter: grayscale(0) !important; 
+            transform: scale(1.1);
+        }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-gray-800 dark:text-white min-h-screen flex flex-col">
+    <!-- Page Container -->
+    <div id="app" class="flex-1">
+        <!-- WRITE PAGE -->
+        <div id="write-page" class="page">
+            <header class="px-6 pt-10 pb-6">
+                <p id="current-date" class="text-primary font-medium tracking-wide text-sm mb-1"></p>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Dear Diary,</h1>
+            </header>
+            
+            <main class="flex-1 px-6 pb-24 space-y-8">
+                <!-- Today's Mood Section -->
+                <section>
+                    <h2 class="text-lg font-medium mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">sentiment_satisfied</span>
+                        오늘의 기분
+                    </h2>
+                    <div class="flex justify-between items-center bg-white dark:bg-white/5 p-4 rounded-xl shadow-sm">
+                        <button onclick="selectMood('happy')" class="mood-btn flex flex-col items-center gap-1 p-2 rounded-lg transition-all" data-mood="happy">
+                            <span class="text-3xl grayscale hover:grayscale-0 transition-all">😊</span>
+                            <span class="text-xs text-gray-500">행복</span>
+                        </button>
+                        <button onclick="selectMood('calm')" class="mood-btn flex flex-col items-center gap-1 p-2 rounded-lg transition-all" data-mood="calm">
+                            <span class="text-3xl grayscale hover:grayscale-0 transition-all">😌</span>
+                            <span class="text-xs text-gray-500">평온</span>
+                        </button>
+                        <button onclick="selectMood('neutral')" class="mood-btn flex flex-col items-center gap-1 p-2 rounded-lg transition-all" data-mood="neutral">
+                            <span class="text-3xl grayscale hover:grayscale-0 transition-all">😐</span>
+                            <span class="text-xs text-gray-500">보통</span>
+                        </button>
+                        <button onclick="selectMood('sad')" class="mood-btn flex flex-col items-center gap-1 p-2 rounded-lg transition-all" data-mood="sad">
+                            <span class="text-3xl grayscale hover:grayscale-0 transition-all">😔</span>
+                            <span class="text-xs text-gray-500">슬픔</span>
+                        </button>
+                        <button onclick="selectMood('stressed')" class="mood-btn flex flex-col items-center gap-1 p-2 rounded-lg transition-all" data-mood="stressed">
+                            <span class="text-3xl grayscale hover:grayscale-0 transition-all">😫</span>
+                            <span class="text-xs text-gray-500">스트레스</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- What I Did Today Section -->
+                <section>
+                    <h2 class="text-lg font-medium mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">edit_note</span>
+                        오늘의 일기
+                    </h2>
+                    <textarea id="diary-content" class="w-full min-h-[200px] p-4 rounded-xl border-none bg-white dark:bg-white/5 shadow-sm focus:ring-2 focus:ring-primary/30 ruled-bg text-base resize-none" placeholder="오늘 하루를 기록필요하세요..."></textarea>
+                </section>
+
+                <!-- Plan for Tomorrow Section -->
+                <section>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-medium flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">event_upcoming</span>
+                            내일의 계획
+                        </h2>
+                        <button onclick="addTask()" class="text-primary text-sm font-semibold flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
+                            <span class="material-symbols-outlined text-sm">add</span>
+                            추가
+                        </button>
+                    </div>
+                    <div id="task-list" class="space-y-3">
+                        <!-- Tasks will be added here -->
+                    </div>
+                </section>
+
+                <!-- Save Button -->
+                <div class="flex justify-center pt-4">
+                    <button onclick="saveEntry()" class="bg-primary text-white px-12 py-4 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-transform flex items-center gap-2">
+                        <span class="material-symbols-outlined">save</span>
+                        일기 저장
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- CALENDAR PAGE -->
+        <div id="calendar-page" class="page hidden">
+            <header class="px-6 pt-10 pb-6">
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">캘린더</h1>
+                <p class="text-gray-500 mt-2">날짜를 선택하여 일기를 확인하세요</p>
+            </header>
+            <main class="px-6 pb-24">
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 text-center mb-6">
+                    <div class="text-sm font-bold text-gray-400">일</div>
+                    <div class="text-sm font-bold text-gray-400">월</div>
+                    <div class="text-sm font-bold text-gray-400">화</div>
+                    <div class="text-sm font-bold text-gray-400">수</div>
+                    <div class="text-sm font-bold text-gray-400">목</div>
+                    <div class="text-sm font-bold text-gray-400">금</div>
+                    <div class="text-sm font-bold text-gray-400">토</div>
+                </div>
+                <div id="calendar-dates" class="grid grid-cols-7 gap-2"></div>
+            </main>
+        </div>
+
+        <!-- HISTORY PAGE -->
+        <div id="history-page" class="page hidden">
+            <header class="px-6 pt-10 pb-6">
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">지난 일기</h1>
+                <p class="text-gray-500 mt-2">그동안의 기록을 돌아보세요</p>
+            </header>
+            <main class="px-6 pb-24">
+                <div id="entries-list" class="space-y-4">
+                    <!-- Entries will be loaded here -->
+                </div>
+            </main>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="settings-page" class="page hidden">
+            <header class="px-6 pt-10 pb-6">
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">설정</h1>
+            </header>
+            <main class="px-6 pb-24 space-y-6">
+                <div class="bg-white dark:bg-white/5 rounded-xl p-4 shadow-sm">
+                    <h3 class="font-medium mb-4">테마</h3>
+                    <button onclick="toggleTheme()" class="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+                        <span class="material-symbols-outlined">dark_mode</span>
+                        <span>다크 모드</span>
+                    </button>
+                </div>
+                <div class="bg-white dark:bg-white/5 rounded-xl p-4 shadow-sm">
+                    <h3 class="font-medium mb-4">데이터</h3>
+                    <button onclick="exportData()" class="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors mb-2">
+                        <span class="material-symbols-outlined">download</span>
+                        <span>데이터 내보내기</span>
+                    </button>
+                    <button onclick="clearAllData()" class="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-red-100 text-red-500 transition-colors">
+                        <span class="material-symbols-outlined">delete_forever</span>
+                        <span>모든 데이터 삭제</span>
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-background-dark/90 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 px-6 py-3 flex justify-around items-center z-50">
+        <button onclick="showPage('write')" class="nav-btn flex flex-col items-center gap-1 text-primary" data-page="write">
+            <span class="material-symbols-outlined">edit_note</span>
+            <span class="text-[10px] font-bold">쓰기</span>
+        </button>
+        <button onclick="showPage('calendar')" class="nav-btn flex flex-col items-center gap-1 text-gray-400" data-page="calendar">
+            <span class="material-symbols-outlined">calendar_month</span>
+            <span class="text-[10px] font-bold">캘린더</span>
+        </button>
+        <button onclick="showPage('history')" class="nav-btn flex flex-col items-center gap-1 text-gray-400" data-page="history">
+            <span class="material-symbols-outlined">auto_stories</span>
+            <span class="text-[10px] font-bold">기록</span>
+        </button>
+        <button onclick="showPage('settings')" class="nav-btn flex flex-col items-center gap-1 text-gray-400" data-page="settings">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-[10px] font-bold">설정</span>
+        </button>
+    </nav>
+
+    <script>
+        // 데이터 저장소
+        let currentEntry = {
+            date: new Date().toISOString().split('T')[0],
+            mood: '',
+            content: '',
+            tasks: []
+        };
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDateDisplay();
+            loadTodayEntry();
+            renderCalendar();
+            loadEntriesList();
+        });
+
+        // 날짜 표시 업데이트
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = new Date().toLocaleDateString('ko-KR', options);
+            document.getElementById('current-date').textContent = dateStr;
+        }
+
+        // 기분 선택
+        function selectMood(mood) {
+            currentEntry.mood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-primary', 'bg-primary/10');
+                btn.querySelector('span:first-child').classList.add('grayscale');
+            });
+            const selected = document.querySelector(`[data-mood="${mood}"]`);
+            selected.classList.add('ring-2', 'ring-primary', 'bg-primary/10');
+            selected.querySelector('span:first-child').classList.remove('grayscale');
+        }
+
+        // 할 일 추가
+        function addTask() {
+            const taskText = prompt('할 일을 입력하세요:');
+            if (taskText) {
+                const task = { id: Date.now(), text: taskText, done: false };
+                currentEntry.tasks.push(task);
+                renderTasks();
+            }
+        }
+
+        // 할 일 목록 렌더링
+        function renderTasks() {
+            const container = document.getElementById('task-list');
+            container.innerHTML = currentEntry.tasks.map(task => `
+                <label class="flex items-center gap-3 p-4 bg-white dark:bg-white/5 rounded-xl cursor-pointer fade-in">
+                    <input type="checkbox" ${task.done ? 'checked' : ''} 
+                        onchange="toggleTask(${task.id})"
+                        class="w-5 h-5 rounded-full border-2 border-primary text-primary">
+                    <span class="flex-1 ${task.done ? 'line-through text-gray-400' : ''}">${task.text}</span>
+                    <button onclick="deleteTask(${task.id})" class="text-red-400 hover:text-red-600">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                    </button>
+                </label>
+            `).join('');
+        }
+
+        // 할 일 체크
+        function toggleTask(id) {
+            const task = currentEntry.tasks.find(t => t.id === id);
+            if (task) task.done = !task.done;
+            renderTasks();
+        }
+
+        // 할 일 삭제
+        function deleteTask(id) {
+            currentEntry.tasks = currentEntry.tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        // 일기 저장
+        function saveEntry() {
+            currentEntry.content = document.getElementById('diary-content').value;
+            
+            // LocalStorage에 저장
+            const entries = JSON.parse(localStorage.getItem('diary-entries') || '{}');
+            entries[currentEntry.date] = currentEntry;
+            localStorage.setItem('diary-entries', JSON.stringify(entries));
+            
+            // 저장 완료 알림
+            showNotification('일기가 저장되었습니다! ✨');
+            loadEntriesList();
+        }
+
+        // 오늘 일기 불러오기
+        function loadTodayEntry() {
+            const entries = JSON.parse(localStorage.getItem('diary-entries') || '{}');
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (entries[today]) {
+                currentEntry = entries[today];
+                document.getElementById('diary-content').value = currentEntry.content;
+                if (currentEntry.mood) selectMood(currentEntry.mood);
+                renderTasks();
+            }
+        }
+
+        // 페이지 전환
+        function showPage(pageName) {
+            // 모든 페이지 숨기기
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            // 선택한 페이지 보이기
+            document.getElementById(`${pageName}-page`).classList.remove('hidden');
+            
+            // 네비게이션 업데이트
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-gray-400');
+            });
+            document.querySelector(`[data-page="${pageName}"]`).classList.remove('text-gray-400');
+            document.querySelector(`[data-page="${pageName}"]`).classList.add('text-primary');
+
+            // 특별 페이지 처리
+            if (pageName === 'calendar') renderCalendar();
+            if (pageName === 'history') loadEntriesList();
+        }
+
+        // 캘린더 렌더링
+        function renderCalendar() {
+            const container = document.getElementById('calendar-dates');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            const entries = JSON.parse(localStorage.getItem('diary-entries') || '{}');
+            
+            let html = '';
+            // 빈 칸
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div></div>';
+            }
+            
+            // 날짜
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEntry = entries[dateStr];
+                const isToday = dateStr === today.toISOString().split('T')[0];
+                
+                html += `
+                    <button onclick="loadEntryByDate('${dateStr}')" 
+                        class="p-3 rounded-xl transition-all ${isToday ? 'bg-primary text-white' : 'bg-white dark:bg-white/5 hover:bg-primary/10'} ${hasEntry ? 'ring-2 ring-primary/30' : ''}">
+                        ${day}
+                    </button>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // 특정 날짜 일기 불러오기
+        function loadEntryByDate(dateStr) {
+            const entries = JSON.parse(localStorage.getItem('diary-entries') || '{}');
+            if (entries[dateStr]) {
+                currentEntry = entries[dateStr];
+                document.getElementById('diary-content').value = currentEntry.content;
+                document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('ring-2', 'ring-primary', 'bg-primary/10'));
+                if (currentEntry.mood) selectMood(currentEntry.mood);
+                renderTasks();
+                showNotification(`${dateStr} 일기를 불러왔습니다`);
+            } else {
+                showNotification('해당 날짜에 일기가 없습니다');
+            }
+            showPage('write');
+        }
+
+        // 일기 목록 불러오기
+        function loadEntriesList() {
+            const entries = JSON.parse(localStorage.getItem('diary-entries') || '{}');
+            const container = document.getElementById('entries-list');
+            
+            const sortedDates = Object.keys(entries).sort().reverse();
+            
+            if (sortedDates.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-10">아직 작성된 일기가 없습니다</p>';
+                return;
+            }
+            
+            container.innerHTML = sortedDates.map(date => {
+                const entry = entries[date];
+                const moodEmoji = { happy: '😊', calm: '😌', neutral: '😐', sad: '😔', stressed: '😫' }[entry.mood] || '';
+                const preview = entry.content.substring(0, 50) + (entry.content.length > 50 ? '...' : '');
+                
+                return `
+                    <div onclick="loadEntryByDate('${date}')" class="bg-white dark:bg-white/5 p-4 rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-sm text-primary font-medium">${date}</span>
+                            <span class="text-xl">${moodEmoji}</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm">${preview || '내용 없음'}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 알림 표시
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-primary text-white px-6 py-3 rounded-full shadow-lg z-50 fade-in';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2000);
+        }
+
+        // 테마 토글
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // 데이터 내보내기
+        function exportData() {
+            const data = localStorage.getItem('diary-entries');
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `diary-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showNotification('백업 파일이 다운로드되었습니다');
+        }
+
+        // 모든 데이터 삭제
+        function clearAllData() {
+            if (confirm('정말 모든 일기를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+                localStorage.removeItem('diary-entries');
+                currentEntry = { date: new Date().toISOString().split('T')[0], mood: '', content: '', tasks: [] };
+                document.getElementById('diary-content').value = '';
+                document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('ring-2', 'ring-primary', 'bg-primary/10'));
+                renderTasks();
+                showNotification('모든 데이터가 삭제되었습니다');
+            }
+        }
+
+        // 저장된 테마 적용
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</body>
+</html>
