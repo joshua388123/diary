@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TrendOracle | 트렌드 예측 AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f49bd",
+                        "accent": "#00d4aa",
+                        "danger": "#ff4757",
+                        "warning": "#ffa502",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        sans: ["Noto Sans KR", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-nav .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .prediction-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); opacity: 1; }
+            80%, 100% { transform: scale(2); opacity: 0; }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(15, 73, 189, 0.1);
+        }
+        .trend-up { color: #00d4aa; }
+        .trend-down { color: #ff4757; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-sans text-gray-900 dark:text-white">
+    
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-lg px-6 py-4 border-b border-primary/10">
+        <div class="flex items-center justify-between max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white text-2xl">auto_graph</span>
+                    </div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full prediction-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold italic tracking-tight text-primary">TrendOracle</h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-widest">AI 트렌드 예측</p>
+                </div>
+            </div>
+            <button onclick="toggleSearch()" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-primary/10 transition-colors">
+                <span class="material-symbols-outlined">search</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="pb-24 max-w-7xl mx-auto">
+        
+        <!-- Hero Section -->
+        <section class="px-6 pt-6">
+            <div class="relative w-full bg-gradient-to-br from-primary via-blue-600 to-blue-800 rounded-2xl overflow-hidden p-8 text-white">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
+                        </span>
+                        <span class="text-sm font-medium text-blue-100 uppercase tracking-wider">실시간 예측 엔진 가동 중</span>
+                    </div>
+                    
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">트렌드를 미리 읽다</h2>
+                    <p class="text-blue-100 text-lg mb-6 max-w-xl">AI가 분석하는 다음 주 트렌드. 확신도 87%, 최적 타이밍을 놓치지 마세요.</p>
+                    
+                    <button onclick="toggleSearch()" class="flex items-center gap-2 bg-white text-primary px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-all">
+                        <span class="material-symbols-outlined">search</span>
+                        예측하기
+                    </button>
+                </div>
+
+                <div class="relative z-10 mt-8 grid grid-cols-3 gap-4">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                        <p class="text-3xl font-bold">2.4M</p>
+                        <p class="text-sm text-blue-200">분석된 데이터</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                        <p class="text-3xl font-bold">89%</p>
+                        <p class="text-sm text-blue-200">예측 정확도</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                        <p class="text-3xl font-bold">14일</p>
+                        <p class="text-sm text-blue-200">평균 선행 예측</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Prediction -->
+        <section class="px-6 pt-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">stars</span>
+                    오늘의 주요 예측
+                </h3>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-primary/10">
+                <div class="flex items-start gap-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                        87%
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 bg-accent/20 text-accent text-xs font-bold rounded uppercase">HOT</span>
+                            <span class="text-xs text-gray-500">패션 · 스니커즈</span>
+                        </div>
+                        <h4 class="text-lg font-bold mb-1">나이키 덩크 로우 '흰색'</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">3주 후 검색량 340% 급등 예상. 봄 시즌 진입으로 흰색 스니커즈 수요 급증.</p>
+                        
+                        <div class="flex items-center gap-4 text-sm">
+                            <span class="flex items-center gap-1 text-accent">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                +340%
+                            </span>
+                            <span class="text-gray-400">|</span>
+                            <span class="text-gray-600 dark:text-gray-400">피크 예상: 3월 15일</span>
+                            <span class="text-gray-400">|</span>
+                            <span class="text-primary font-medium">최적 입고: 지금</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-time Trends -->
+        <section class="px-6 pt-10">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                    </span>
+                    실시간 급상승 트렌드
+                </h3>
+                <span class="text-[10px] font-bold text-primary/60 uppercase tracking-wider">2분 전 업데이트</span>
+            </div>
+            
+            <div class="space-y-3">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <span class="text-3xl font-black text-primary/10 italic">01</span>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">공간 컴퓨팅 에코시스템</p>
+                            <p class="text-[10px] text-primary/60 uppercase">기술 · AR/VR</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1 text-accent text-sm font-bold">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                +890%
+                            </span>
+                            <span class="text-[10px] text-gray-400">D-18</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary to-accent rounded-full" style="width: 87%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1">확신도 87% · 피크 예상: 3월 5일</p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <span class="text-3xl font-black text-primary/10 italic">02</span>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">재생 여행 디자인</p>
+                            <p class="text-[10px] text-primary/60 uppercase">라이프스타일 · 여행</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1 text-accent text-sm font-bold">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                +670%
+                            </span>
+                            <span class="text-[10px] text-gray-400">D-21</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary to-accent rounded-full" style="width: 78%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1">확신도 78% · 피크 예상: 3월 8일</p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <span class="text-3xl font-black text-primary/10 italic">03</span>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">바이오 섬유</p>
+                            <p class="text-[10px] text-primary/60 uppercase">패션 · 지속가능성</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1 text-accent text-sm font-bold">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                +540%
+                            </span>
+                            <span class="text-[10px] text-gray-400">D-28</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary to-accent rounded-full" style="width: 72%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1">확신도 72% · 피크 예상: 3월 15일</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Grid -->
+        <section class="px-6 pt-10">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold">카테고리별 예측</h3>
+                    <p class="text-primary/60 text-sm">다음 10년을 위한 큐레이션</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="relative aspect-[4/5] overflow-hidden rounded-2xl group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&h=800&fit=crop" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Food">
+                    <div class="absolute top-4 left-4 z-20">
+                        <span class="bg-accent text-white text-[10px] px-2 py-1 rounded font-bold uppercase">+340%</span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-5 z-20 w-full">
+                        <p class="text-white/80 text-xs mb-1">D-14 · 확신도 82%</p>
+                        <p class="text-white font-bold text-xl">푸드 & 디저트</p>
+                    </div>
+                </div>
+
+                <div class="relative aspect-[4/5] overflow-hidden rounded-2xl group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&h=800&fit=crop" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Finance">
+                    <div class="absolute top-4 left-4 z-20">
+                        <span class="bg-accent text-white text-[10px] px-2 py-1 rounded font-bold uppercase">+280%</span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-5 z-20 w-full">
+                        <p class="text-white/80 text-xs mb-1">D-21 · 확신도 76%</p>
+                        <p class="text-white font-bold text-xl">금융 & 투자</p>
+                    </div>
+                </div>
+
+                <div class="relative aspect-[16/9] overflow-hidden rounded-2xl group cursor-pointer col-span-2">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1200&h=600&fit=crop" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Fashion">
+                    <div class="absolute top-4 left-4 z-20">
+                        <span class="bg-accent text-white text-[10px] px-2 py-1 rounded font-bold uppercase">+520%</span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-6 z-20 w-full">
+                        <p class="text-white/80 text-xs mb-1">D-7 · 확신도 91% 🔥</p>
+                        <p class="text-white font-bold text-2xl">패션 & 뷰티</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="fixed inset-0 bg-black/80 z-[60] hidden items-start justify-center pt-20">
+        <div class="w-full max-w-2xl mx-4">
+            <div class="glass-card rounded-2xl p-6 shadow-2xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-primary text-2xl">search</span>
+                    <input type="text" placeholder="키워드로 검색..." class="flex-1 text-lg bg-transparent border-none outline-none">
+                    <button onclick="toggleSearch()" class="text-gray-400 hover:text-gray-600">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm">#아이폰16</button>
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm">#나이키덩크</button>
+                    <button class="px-4 py-2 bg-primary/10 text-primary rounded-full text-sm">#비트코인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-primary/10 px-6 py-3 flex items-center justify-between z-50">
+        <button class="flex flex-col items-center gap-1 active-nav text-primary">
+            <span class="material-symbols-outlined">home</span>
+            <span class="text-[10px] font-bold uppercase">홈</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">explore</span>
+            <span class="text-[10px] font-bold uppercase">발견</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">bookmark</span>
+            <span class="text-[10px] font-bold uppercase">저장</span>
+        </button>
+        <button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">person</span>
+            <span class="text-[10px] font-bold uppercase">프로필</span>
+        </button>
+    </nav>
+
+    <script>
+        function toggleSearch() {
+            const modal = document.getElementById('searchModal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+        
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+    </script>
+</body>
+</html>
